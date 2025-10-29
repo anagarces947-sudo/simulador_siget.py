@@ -1,0 +1,77 @@
+import time
+import os
+class Proceso:
+    def __init__(self, nombre, tiempo_irrupcion, prioridad_alerta, tamano_datos):
+        self.nombre = nombre
+        self.tiempo_irrupcion = tiempo_irrupcion
+        self.tiempo_restante = tiempo_irrupcion
+        self.prioridad_alerta = prioridad_alerta
+        self.tamano_datos = tamano_datos
+        self.estado = "Nuevo"
+    def __str__(self):
+        return f"{self.nombre} | Estado: {self.estado} | Tiempo restante: {self.tiempo_restante}"
+def mostrar_estado(procesos):
+    os.system('cls' if os.name == 'nt' else 'clear')
+    print("ESTADO ACTUAL DE LOS PROCESOS:")
+    for p in procesos:
+        print(p)
+    print("-" * 50)
+    time.sleep(1)
+
+def planificador_fifo(procesos):
+    print("\n SIMULACIÓN FIFO")
+    for proceso in procesos:
+        proceso.estado = "Listo"
+    mostrar_estado(procesos)
+
+    for proceso in procesos:
+        proceso.estado = "En ejecución"
+        mostrar_estado(procesos)
+
+        while proceso.tiempo_restante > 0:
+            proceso.tiempo_restante -= 1
+            mostrar_estado(procesos)
+
+        proceso.estado = "Terminado"
+        mostrar_estado(procesos)
+
+    print("\nTodos los procesos han finalizado con FIFO.\n")
+
+def planificador_round_robin(procesos, quantum=2):
+    print("\nSIMULACIÓN ROUND ROBIN")
+    cola = procesos.copy()
+    for proceso in cola:
+        proceso.estado = "Listo"
+    mostrar_estado(cola)
+
+    while any(p.tiempo_restante > 0 for p in cola):
+        for proceso in cola:
+            if proceso.tiempo_restante > 0:
+                proceso.estado = "En ejecución"
+                mostrar_estado(cola)
+                for _ in range(min(quantum, proceso.tiempo_restante)):
+                    proceso.tiempo_restante -= 1
+                    mostrar_estado(cola)
+
+                if proceso.tiempo_restante == 0:
+                    proceso.estado = "Terminado"
+                else:
+                    proceso.estado = "Listo"
+                mostrar_estado(cola)
+
+    print("\nTodos los procesos han finalizado con Round Robin.\n")
+
+if __name__ == "__main__":
+    p1 = Proceso("Sensor_Trafico", 5, 2, 300)
+    p2 = Proceso("Camara_Seguridad", 3, 1, 200)
+    p3 = Proceso("Alerta_Emergencia", 6, 3, 150)
+
+    procesos_fifo = [p1, p2, p3]
+    planificador_fifo(procesos_fifo)
+
+    p1 = Proceso("Sensor_Trafico", 5, 2, 300)
+    p2 = Proceso("Camara_Seguridad", 3, 1, 200)
+    p3 = Proceso("Alerta_Emergencia", 6, 3, 150)
+    procesos_rr = [p1, p2, p3]
+
+    planificador_round_robin(procesos_rr, quantum=2)
